@@ -59,7 +59,7 @@ interface MapComponentProps {
 function MapUpdater({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
-    if (center) {
+    if (center && typeof center[0] === 'number' && typeof center[1] === 'number' && !isNaN(center[0]) && !isNaN(center[1])) {
       map.flyTo(center, 17, { animate: true, duration: 1 });
     }
   }, [center, map]);
@@ -67,16 +67,16 @@ function MapUpdater({ center }: { center: [number, number] }) {
 }
 
 export default function MapComponent({ merchants, selectedMerchantId, onSelectMerchant }: MapComponentProps) {
-  // Besant Nagar Coordinates
-  const defaultCenter: [number, number] = [13.0010, 80.2709];
+  // Center between Besant Nagar and Adyar/Velachery to show wider ~5km area
+  const defaultCenter: [number, number] = [13.0010, 80.2500];
   const selectedMerchant = merchants.find(m => m.id === selectedMerchantId);
   const center = selectedMerchant ? [selectedMerchant.lat, selectedMerchant.lng] as [number, number] : defaultCenter;
 
   return (
     <MapContainer 
       center={defaultCenter} 
-      zoom={16} 
-      className="w-full h-full rounded-lg shadow-sm"
+      zoom={13} 
+      className="w-full h-full"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -93,11 +93,11 @@ export default function MapComponent({ merchants, selectedMerchantId, onSelectMe
         >
           <Popup>
             <div className="font-sans">
-              <h3 className="font-bold text-gray-900 text-base mb-1">{merchant.name}</h3>
-              <p className="text-sm text-gray-600 mb-2">{merchant.address}</p>
-              <div className="flex flex-wrap gap-1">
+              <h3 className="font-bold text-slate-900 text-sm mb-1">{merchant.name}</h3>
+              <p className="text-xs text-slate-500 mb-2">{merchant.address}</p>
+              <div className="flex flex-wrap gap-1 mt-1">
                 {merchant.accepts.map((t, idx) => (
-                  <span key={idx} className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full font-medium">
+                  <span key={idx} className="bg-green-50 text-green-700 text-[10px] px-1.5 py-0.5 rounded border border-green-100 font-medium">
                     {t}
                   </span>
                 ))}
@@ -106,7 +106,7 @@ export default function MapComponent({ merchants, selectedMerchantId, onSelectMe
           </Popup>
         </Marker>
       ))}
-      <MapUpdater center={center} />
+      {selectedMerchant && <MapUpdater center={[selectedMerchant.lat, selectedMerchant.lng]} />}
     </MapContainer>
   );
 }
